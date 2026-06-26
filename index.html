@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CalcPro – Modern Responsive Calculator</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="CalcPro is a premium, responsive standard and scientific calculator featuring dynamic dark/light theme, local storage history tracking, audio and vibration feedback.">
+  <meta name="keywords" content="calculator, scientific calculator, online calculator, premium calculator, web app, vanilla javascript">
+  <meta name="author" content="Yashwanth">
+  
+  <!-- Google Fonts (Poppins & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-calculator"></i>
+        </div>
+        <h1 class="logo-text">Calc<span class="highlight">Pro</span></h1>
+      </div>
+      
+      <div class="header-controls">
+        <!-- Sound Effect Toggle -->
+        <button id="sound-btn" class="header-btn" title="Toggle Sound (Web Audio)" aria-label="Toggle Sound">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        
+        <!-- Haptic Feedback Toggle -->
+        <button id="vibe-btn" class="header-btn" title="Toggle Vibration (Mobile Only)" aria-label="Toggle Vibration">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+        </button>
+        
+        <!-- Scientific Mode Toggle -->
+        <button id="sci-toggle-btn" class="header-btn" title="Toggle Scientific Mode" aria-label="Toggle Scientific Mode">
+          <span class="sci-text">SCI</span>
+        </button>
+        
+        <!-- Theme Toggle -->
+        <button id="theme-btn" class="header-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        
+        <!-- History Drawer Toggle -->
+        <button id="history-toggle-btn" class="header-btn toggle-history-btn" title="Toggle History Log" aria-label="Toggle History Log">
+          <i class="fa-solid fa-history"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-main">
+    <div class="main-container">
+      <!-- Calculator Wrapper -->
+      <section class="calculator-card" id="calculator-card">
+        <!-- Display Screen -->
+        <div class="display-container">
+          <div class="display-indicators">
+            <!-- Memory active indicator -->
+            <span id="indicator-memory" class="indicator hidden">M</span>
+            <!-- Scientific Mode active indicator -->
+            <span id="indicator-sci" class="indicator hidden">SCI</span>
+            <!-- Current calculation mode description -->
+            <span id="expr-status" class="indicator-text">Ready</span>
+          </div>
+          
+          <div class="display-previous" id="display-previous" aria-live="polite"></div>
+          <div class="display-current-wrapper">
+            <div class="display-current" id="display-current" aria-live="polite">0</div>
+          </div>
+          
+          <div class="display-actions">
+            <button id="copy-btn" class="display-action-btn" title="Copy Result" aria-label="Copy Result">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Memory Panel -->
+        <div class="memory-panel">
+          <button class="btn btn-mem" data-action="mc">MC</button>
+          <button class="btn btn-mem" data-action="mr">MR</button>
+          <button class="btn btn-mem" data-action="m-plus">M+</button>
+          <button class="btn btn-mem" data-action="m-minus">M-</button>
+        </div>
+
+        <!-- Scientific Panel (hidden by default) -->
+        <div class="scientific-panel collapsed" id="scientific-panel">
+          <button class="btn btn-sci" data-action="sqrt" title="Square Root">√</button>
+          <button class="btn btn-sci" data-action="square" title="Square (x²)">x²</button>
+          <button class="btn btn-sci" data-action="power" title="Power (x^y)">x^y</button>
+          <button class="btn btn-sci" data-action="reciprocal" title="Reciprocal (1/x)">1/x</button>
+          <button class="btn btn-sci" data-action="mod" title="Modulus (Mod)">Mod</button>
+        </div>
+
+        <!-- Main Buttons Grid -->
+        <div class="buttons-grid">
+          <!-- Row 1 -->
+          <button class="btn btn-danger" data-action="clear" id="btn-clear">AC</button>
+          <button class="btn btn-secondary" data-action="backspace" id="btn-backspace" title="Delete Last Digit">
+            <i class="fa-solid fa-delete-left"></i>
+          </button>
+          <button class="btn btn-secondary" data-action="percent" id="btn-percent">%</button>
+          <button class="btn btn-accent" data-action="divide" id="btn-divide">÷</button>
+
+          <!-- Row 2 -->
+          <button class="btn btn-num" data-val="7">7</button>
+          <button class="btn btn-num" data-val="8">8</button>
+          <button class="btn btn-num" data-val="9">9</button>
+          <button class="btn btn-accent" data-action="multiply" id="btn-multiply">×</button>
+
+          <!-- Row 3 -->
+          <button class="btn btn-num" data-val="4">4</button>
+          <button class="btn btn-num" data-val="5">5</button>
+          <button class="btn btn-num" data-val="6">6</button>
+          <button class="btn btn-accent" data-action="subtract" id="btn-subtract">−</button>
+
+          <!-- Row 4 -->
+          <button class="btn btn-num" data-val="1">1</button>
+          <button class="btn btn-num" data-val="2">2</button>
+          <button class="btn btn-num" data-val="3">3</button>
+          <button class="btn btn-accent" data-action="add" id="btn-add">+</button>
+
+          <!-- Row 5 -->
+          <button class="btn btn-secondary" data-action="negate" id="btn-negate">±</button>
+          <button class="btn btn-num" data-val="0">0</button>
+          <button class="btn btn-num" data-val=".">.</button>
+          <button class="btn btn-success" data-action="equals" id="btn-equals">=</button>
+        </div>
+      </section>
+
+      <!-- History Panel / Drawer -->
+      <aside class="history-drawer" id="history-drawer">
+        <div class="history-header">
+          <h2><i class="fa-solid fa-clock-rotate-left"></i> History</h2>
+          <button id="history-close-btn" class="history-close-btn" aria-label="Close History">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        
+        <div class="history-content" id="history-content">
+          <!-- Dynamic history entries will be loaded here -->
+          <div class="empty-history-msg">No history yet</div>
+        </div>
+        
+        <div class="history-footer">
+          <button id="download-history-btn" class="history-foot-btn" title="Download History">
+            <i class="fa-solid fa-download"></i> Export
+          </button>
+          <button id="clear-history-btn" class="history-foot-btn btn-danger-text" title="Clear All History">
+            <i class="fa-solid fa-trash-can"></i> Clear
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>Made with <span class="heart-pulse">❤️</span> by Yashwanth</p>
+      <div class="footer-links">
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile">
+          <i class="fa-brands fa-linkedin"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Application JS -->
+  <script src="script.js"></script>
+</body>
+</html>
